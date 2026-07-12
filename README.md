@@ -1,95 +1,95 @@
 # House Hunting
 
-Piccolo toolkit per tenere traccia delle case che state visitando. Include:
+Small toolkit for tracking properties you're viewing. It includes:
 
-- **`template.csv`** — template pronto da importare in Google Sheets (**consigliato per collaborazione a due**).
-- **`index.html`** — webapp autonoma, ospitabile su GitHub Pages, per uso singolo o per condividere backup via JSON/CSV.
+- **`template.csv`** — ready-to-import Google Sheets template (**recommended for two-person collaboration**).
+- **`index.html`** — self-contained web app, hostable on GitHub Pages, for personal use or JSON/CSV backups.
 
 ---
 
-## Quale usare?
+## Which one should you use?
 
-### 👉 Google Sheets (consigliato)
+### 👉 Google Sheets (recommended)
 
-Se vuoi collaborare in tempo reale con tua moglie da qualsiasi dispositivo, **Google Sheets è la scelta pragmatica migliore**:
+If you want real-time collaboration from any device, **Google Sheets is the pragmatic best choice**:
 
-- Editing simultaneo, storico versioni, commenti.
-- Sicurezza gratuita: condividi solo con voi due (link privato via Google account).
-- App mobile decente per aggiungere annunci al volo.
-- Formule, filtri, conditional formatting senza codice.
+- Simultaneous editing, version history, comments.
+- Free security: share with just the two of you (private link via Google account).
+- Decent mobile app for adding listings on the go.
+- Formulas, filters, conditional formatting — no code needed.
 
-**Come partire:**
-1. Vai su [sheets.new](https://sheets.new) → **File → Import → Upload** → carica `template.csv`.
-2. Scegli "Replace spreadsheet" e "Detect automatically" per il separatore.
-3. Le formule `=IFERROR(L2/K2;"")` per `£/sqm` e `=IFERROR((Y2+Z2)/2;"")` per `Avg score` si attivano automaticamente. Trascinale in giù quando aggiungi righe (o usa un **ArrayFormula** in riga 1).
-4. Menu **Data → Data validation** per creare dropdown su `Status`, `Property type`, `Tenure`, `EPC`, ecc.
-5. Menu **Format → Conditional formatting** per colorare le righe per status (es. verde = "Accettata", rosso = "Scartata").
-6. **Share** in alto a destra → aggiungi l'email di tua moglie come **Editor**. Fatto.
+**How to start:**
+1. Go to [sheets.new](https://sheets.new) → **File → Import → Upload** → upload `template.csv`.
+2. Choose "Replace spreadsheet" and "Detect automatically" for the separator.
+3. The formulas `=IFERROR(L2/K2;"")` for `£/sqm` and `=IFERROR((Y2+Z2)/2;"")` for `Avg score` are already in place. Drag them down as you add rows (or use an **ArrayFormula** in row 1).
+4. **Data → Data validation** to create dropdowns on `Status`, `Property type`, `Tenure`, `EPC`, etc.
+5. **Format → Conditional formatting** to colour rows by status (e.g. green for "Offer accepted", red for "Rejected").
+6. **Share** in the top right → add your wife's email as **Editor**. Done.
 
-### 👉 Webapp HTML (`index.html`)
+### 👉 HTML web app (`index.html`)
 
-Utile se:
-- vuoi un'interfaccia più visuale e specifica per il caso "casa";
-- vuoi ospitarla su GitHub Pages come tuo strumento personale;
-- ti piace il concetto e magari in futuro vuoi aggiungere un backend (Supabase / Firebase).
+Useful if:
+- you want a more visual, purpose-built interface;
+- you want to host it on GitHub Pages as your personal tool;
+- you like the idea and might later add a backend (Supabase / Firebase).
 
-**Limite importante da conoscere:** la pagina è statica. I dati sono salvati nel `localStorage` del browser → **ogni dispositivo ha la sua copia, non c'è sync automatica**. Per condividere tra te e tua moglie:
-- **Backup manuale**: usa **Esporta JSON** → invialo su WhatsApp → l'altra persona fa **Importa**. Funziona ma è manuale.
-- **Sync via repo** (per smanettoni): committate un `data.json` nel repo dopo ogni modifica. Non pratico per uso quotidiano.
-- **Aggiungere un backend** (Firebase/Supabase, piani gratuiti): serve un po' di setup ma diventa una vera app collaborativa.
+**Important limitation:** the page is static. Data is saved in the browser's `localStorage` → **each device keeps its own copy, there's no automatic sync**. To share between you and your wife:
+- **Manual backup**: use **Export JSON** → send it via WhatsApp → the other person clicks **Import**. Works but manual.
+- **Sync via repo** (for the tech-inclined): commit a `data.json` in the repo after each change. Not practical for daily use.
+- **Add a backend** (Firebase/Supabase — generous free tiers): a bit of setup, but it becomes a real collaborative app.
 
-**Deploy su GitHub Pages:**
+**Deploy on GitHub Pages:**
 1. Repo settings → **Pages** → Source: **Deploy from branch** → branch **main**, folder `/ (root)`.
-2. Aspetta 1-2 minuti. L'URL sarà `https://ggfirenze.github.io/househunting/`.
-3. Il repo è pubblico? **Attenzione**: chiunque vede la pagina, ma i vostri dati stanno solo sul vostro browser (localStorage), quindi non sono pubblici. Il codice sì.
+2. Wait 1-2 minutes. URL will be `https://ggfirenze.github.io/househunting/`.
+3. Is the repo public? **Heads up**: anyone can open the page, but your data lives only in your browser (localStorage), so it stays private. The code doesn't.
 
 ---
 
-## Colonne incluse
+## Included columns
 
-Basate sulla tua lista + aggiunte utili per il mercato UK:
+Based on the user's original list + additions tailored for the UK market:
 
-| Colonna | Note |
+| Column | Notes |
 |---|---|
-| Status | Da vedere / Visitata / In attesa / Offerta / Accettata / Scartata |
-| Date added / Date viewed | Storico |
+| Status | To view / Viewed / On hold / Offer made / Offer accepted / Rejected |
+| Date added / Date viewed | History |
 | Area | Wimbledon, Richmond… |
-| Postcode | Per school catchment e TfL zone |
-| Address | Indirizzo completo |
+| Postcode | For school catchment and TfL zone |
+| Address | Full address |
 | Listing link | Rightmove / Zoopla / OnTheMarket… |
 | Property type | Flat / House / Maisonette / Bungalow / Studio |
-| Bedrooms / Bathrooms | Numero |
+| Bedrooms / Bathrooms | Count |
 | Size (sqm) | m² |
-| Price (£) | Prezzo richiesto |
+| Price (£) | Asking price |
 | £/sqm | **Formula** (auto) |
 | Tenure | Freehold / Leasehold / Share of freehold |
-| **Lease years left** | Sotto 80 anni → marriage value, costa migliaia estenderlo |
-| Service charge (£/anno) | Per Leasehold / Share of freehold |
-| **Ground rent (£/anno)** | Voce spesso ignorata ma rilevante |
-| **Council tax band** | A–H, impatto mensile |
+| **Lease years left** | Below 80 years → marriage value, costs thousands to extend |
+| Service charge (£/yr) | For Leasehold / Share of freehold |
+| **Ground rent (£/yr)** | Often overlooked but relevant |
+| **Council tax band** | A–H, monthly impact |
 | EPC | A–G |
-| **Chain** | Chain-free è vantaggio in fase di offerta |
-| **Year built** | Vittoriana / edwardiana / new-build → manutenzione diversa |
-| Floorplan | Link al PDF |
-| Garden/Balcony | No / Balcony / Terrace / Garden / Roof terrace |
-| Parking | Sì / No / Sì in comune |
-| **Commute (min)** | Verso lavoro/scuola |
-| **Your score / Her score** (1–10) | Voti separati, molto utile per vedere disallineamenti |
-| Avg score | **Formula** (media dei due) |
-| Pros | 2-3 parole |
-| Cons | 2-3 parole |
-| Next step | Seconda visita / offerta / scartare |
-| Notes | Libero (rumore, vicini, odori, luce…) |
+| **Chain** | Chain-free is an advantage when making an offer |
+| **Year built** | Victorian / Edwardian / new-build → very different maintenance |
+| Floorplan link | Link to the PDF |
+| Outdoor space | No / Balcony / Terrace / Garden / Roof terrace |
+| Parking | Yes / No / Shared |
+| **Commute (min)** | To work/school |
+| **Your score / Her score** (1–10) | Separate scores — great for spotting disagreements |
+| Avg score | **Formula** (average of the two) |
+| Pros | 2-3 words |
+| Cons | 2-3 words |
+| Next step | Second viewing / offer / reject |
+| Notes | Free text (noise, neighbours, smells, light…) |
 
 ---
 
-## Sicurezza — riassunto
+## Security — summary
 
-| Scenario | Sicuro? |
+| Scenario | Secure? |
 |---|---|
-| Google Sheet condiviso solo con voi due | ✅ Sì, protetto da login Google |
-| HTML su GitHub Pages, repo **privato** | ⚠️ La pagina non è raggiungibile pubblicamente ma i dati stanno comunque in localStorage locale — sicuri finché lo è il vostro dispositivo |
-| HTML su GitHub Pages, repo **pubblico** | ⚠️ Il codice è pubblico, i dati **no** (restano nel browser). Non committare mai `data.json` con info sensibili. |
-| HTML + Firebase/Supabase con auth | ✅ Sì, se configurato con regole di sicurezza |
+| Google Sheet shared with just the two of you | ✅ Yes, protected by Google login |
+| HTML on GitHub Pages, **private** repo | ⚠️ The page isn't publicly reachable, but data still lives in local `localStorage` — safe as long as your device is |
+| HTML on GitHub Pages, **public** repo | ⚠️ The code is public, but the data is **not** (stays in the browser). Never commit a `data.json` with sensitive info. |
+| HTML + Firebase/Supabase with auth | ✅ Yes, if configured with proper security rules |
 
-Per il vostro caso concreto (comprare casa a Londra, due persone) → **Google Sheets copre il 95% dei bisogni con zero rischi**.
+For your concrete case (buying a house in London, two people) → **Google Sheets covers 95% of the needs with zero risk**.

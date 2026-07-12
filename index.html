@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>House Hunting</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E" />
 <style>
   :root {
     --bg: #0f172a;
@@ -65,12 +66,12 @@
   td a { color: var(--accent); text-decoration: none; }
   td a:hover { text-decoration: underline; }
   .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; }
-  .badge.status-da-vedere { background: rgba(148, 163, 184, 0.2); color: var(--muted); }
-  .badge.status-visitata { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
-  .badge.status-offerta { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
-  .badge.status-accettata { background: rgba(16, 185, 129, 0.2); color: var(--success); }
-  .badge.status-scartata { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-  .badge.status-in-attesa { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+  .badge.status-to-view { background: rgba(148, 163, 184, 0.2); color: var(--muted); }
+  .badge.status-viewed { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+  .badge.status-offer-made { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+  .badge.status-offer-accepted { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+  .badge.status-rejected { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+  .badge.status-on-hold { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
   .empty { padding: 60px 24px; text-align: center; color: var(--muted); }
   .empty h2 { color: var(--text); font-weight: 500; margin: 0 0 8px 0; }
 
@@ -101,13 +102,13 @@
 <body>
 
 <header>
-  <h1>House Hunting <span class="tag" id="count-tag">0 immobili</span></h1>
+  <h1>House Hunting <span class="tag" id="count-tag">0 properties</span></h1>
   <div class="toolbar">
-    <button id="btn-add" class="primary">+ Nuovo immobile</button>
-    <button id="btn-import">Importa</button>
-    <button id="btn-export-json">Esporta JSON</button>
-    <button id="btn-export-csv">Esporta CSV</button>
-    <button id="btn-clear" class="danger">Svuota</button>
+    <button id="btn-add" class="primary">+ New property</button>
+    <button id="btn-import">Import</button>
+    <button id="btn-export-json">Export JSON</button>
+    <button id="btn-export-csv">Export CSV</button>
+    <button id="btn-clear" class="danger">Clear all</button>
     <input type="file" id="file-input" accept=".json,.csv" style="display:none" />
   </div>
 </header>
@@ -115,15 +116,15 @@
 <section class="stats" id="stats"></section>
 
 <section class="filters">
-  <input id="search" type="search" placeholder="Cerca (indirizzo, zona, note…)" />
+  <input id="search" type="search" placeholder="Search (address, area, notes…)" />
   <select id="filter-status">
-    <option value="">Tutti gli status</option>
+    <option value="">All statuses</option>
   </select>
   <select id="filter-type">
-    <option value="">Tutti i tipi</option>
+    <option value="">All types</option>
   </select>
   <select id="filter-bedrooms">
-    <option value="">Camere: tutte</option>
+    <option value="">Bedrooms: any</option>
     <option value="1">1</option>
     <option value="2">2</option>
     <option value="3">3</option>
@@ -134,8 +135,8 @@
 <div class="table-wrap">
   <table id="table"></table>
   <div class="empty" id="empty" style="display:none">
-    <h2>Nessun immobile ancora</h2>
-    <p>Clicca <strong>+ Nuovo immobile</strong> per iniziare, oppure importa un file JSON/CSV.</p>
+    <h2>No properties yet</h2>
+    <p>Click <strong>+ New property</strong> to get started, or import a JSON/CSV file.</p>
   </div>
 </div>
 
@@ -143,15 +144,15 @@
 <div class="modal-backdrop" id="modal">
   <div class="modal">
     <div class="modal-header">
-      <h2 id="modal-title">Nuovo immobile</h2>
-      <button id="modal-close">Chiudi</button>
+      <h2 id="modal-title">New property</h2>
+      <button id="modal-close">Close</button>
     </div>
     <div class="modal-body">
       <form id="form" class="grid" onsubmit="return false"></form>
     </div>
     <div class="modal-footer">
-      <button id="btn-cancel">Annulla</button>
-      <button id="btn-save" class="primary">Salva</button>
+      <button id="btn-cancel">Cancel</button>
+      <button id="btn-save" class="primary">Save</button>
     </div>
   </div>
 </div>
@@ -159,48 +160,49 @@
 <script>
 "use strict";
 
-// -------- Schema (colonne) --------
-const STATUSES = ["Da vedere", "Visitata", "In attesa", "Offerta", "Accettata", "Scartata"];
-const PROPERTY_TYPES = ["Flat", "House", "Maisonette", "Bungalow", "Studio", "Altro"];
-const TENURES = ["Freehold", "Leasehold", "Share of freehold", "Non so"];
+// -------- Schema (columns) --------
+const STATUSES = ["To view", "Viewed", "On hold", "Offer made", "Offer accepted", "Rejected"];
+const PROPERTY_TYPES = ["Flat", "House", "Maisonette", "Bungalow", "Studio", "Other"];
+const TENURES = ["Freehold", "Leasehold", "Share of freehold", "Unknown"];
 const EPCS = ["A", "B", "C", "D", "E", "F", "G"];
 const COUNCIL_BANDS = ["A", "B", "C", "D", "E", "F", "G", "H"];
-const CHAIN = ["Chain-free", "Chain", "Non so"];
-const YN = ["Sì", "No", "Sì (in comune)"];
+const CHAIN = ["Chain-free", "Chain", "Unknown"];
+const YN = ["Yes", "No", "Shared"];
+const OUTDOOR = ["", "No", "Balcony", "Terrace", "Garden", "Roof terrace"];
 
 const SCHEMA = [
-  { key: "status",       label: "Status",              type: "select",   options: STATUSES, default: "Da vedere", showInTable: true },
+  { key: "status",       label: "Status",              type: "select",   options: STATUSES, default: "To view", showInTable: true },
   { key: "area",         label: "Area",                type: "text",     placeholder: "Wimbledon, Richmond…", showInTable: true },
   { key: "postcode",     label: "Postcode",            type: "text",     placeholder: "SW19 1AB", showInTable: true },
-  { key: "address",      label: "Indirizzo",           type: "text",     placeholder: "12 Example Road, London", showInTable: true, fullWidth: true },
-  { key: "listing",      label: "Link annuncio",       type: "url",      placeholder: "https://rightmove.co.uk/…", showInTable: true, cellType: "link" },
-  { key: "propertyType", label: "Tipo",                type: "select",   options: PROPERTY_TYPES, default: "Flat", showInTable: true },
-  { key: "bedrooms",     label: "Camere",              type: "number",   min: 0, step: 1, showInTable: true },
-  { key: "bathrooms",    label: "Bagni",               type: "number",   min: 0, step: 1, showInTable: true },
-  { key: "size",         label: "Grandezza (m²)",      type: "number",   min: 0, step: 1, showInTable: true },
-  { key: "price",        label: "Prezzo (£)",          type: "number",   min: 0, step: 1000, showInTable: true, cellType: "money" },
-  { key: "pricePerSqm",  label: "£/m²",                type: "computed", showInTable: true, cellType: "money" },
+  { key: "address",      label: "Address",             type: "text",     placeholder: "12 Example Road, London", showInTable: true, fullWidth: true },
+  { key: "listing",      label: "Listing link",        type: "url",      placeholder: "https://rightmove.co.uk/…", showInTable: true, cellType: "link" },
+  { key: "propertyType", label: "Property type",       type: "select",   options: PROPERTY_TYPES, default: "Flat", showInTable: true },
+  { key: "bedrooms",     label: "Bedrooms",            type: "number",   min: 0, step: 1, showInTable: true },
+  { key: "bathrooms",    label: "Bathrooms",           type: "number",   min: 0, step: 1, showInTable: true },
+  { key: "size",         label: "Size (sqm)",          type: "number",   min: 0, step: 1, showInTable: true },
+  { key: "price",        label: "Price (£)",           type: "number",   min: 0, step: 1000, showInTable: true, cellType: "money" },
+  { key: "pricePerSqm",  label: "£/sqm",               type: "computed", showInTable: true, cellType: "money" },
   { key: "tenure",       label: "Tenure",              type: "select",   options: TENURES, default: "Leasehold" },
-  { key: "leaseYears",   label: "Anni lease residui",  type: "number",   min: 0, step: 1, hint: "Attenzione: sotto 80 anni scatta il marriage value" },
-  { key: "serviceCharge",label: "Service charge (£/anno)", type: "number", min: 0, step: 10, cellType: "money" },
-  { key: "groundRent",   label: "Ground rent (£/anno)",type: "number",   min: 0, step: 10, cellType: "money" },
+  { key: "leaseYears",   label: "Lease years left",    type: "number",   min: 0, step: 1, hint: "Warning: below 80 years triggers marriage value" },
+  { key: "serviceCharge",label: "Service charge (£/yr)", type: "number", min: 0, step: 10, cellType: "money" },
+  { key: "groundRent",   label: "Ground rent (£/yr)",  type: "number",   min: 0, step: 10, cellType: "money" },
   { key: "councilBand",  label: "Council tax band",    type: "select",   options: ["", ...COUNCIL_BANDS] },
   { key: "epc",          label: "EPC",                 type: "select",   options: ["", ...EPCS] },
   { key: "chain",        label: "Chain",               type: "select",   options: ["", ...CHAIN] },
-  { key: "yearBuilt",    label: "Anno costruzione",    type: "number",   min: 1500, max: 2100, step: 1 },
-  { key: "floorplan",    label: "Link piano camerale (floorplan)", type: "url", cellType: "link", showInTable: true },
-  { key: "outdoor",      label: "Garden/Balcony",      type: "select",   options: ["", "No", "Balcony", "Terrace", "Garden", "Roof terrace"], showInTable: true },
+  { key: "yearBuilt",    label: "Year built",          type: "number",   min: 1500, max: 2100, step: 1 },
+  { key: "floorplan",    label: "Floorplan link",      type: "url",      cellType: "link", showInTable: true },
+  { key: "outdoor",      label: "Outdoor space",       type: "select",   options: OUTDOOR, showInTable: true },
   { key: "parking",      label: "Parking",             type: "select",   options: ["", ...YN], showInTable: true },
   { key: "commute",      label: "Commute (min)",       type: "number",   min: 0, step: 1 },
-  { key: "dateAdded",    label: "Data inserimento",    type: "date",     default: () => todayISO() },
-  { key: "dateViewed",   label: "Data visita",         type: "date" },
-  { key: "scoreYou",     label: "Voto tuo (1–10)",     type: "number",   min: 0, max: 10, step: 0.5 },
-  { key: "scoreHer",     label: "Voto tua moglie (1–10)", type: "number",min: 0, max: 10, step: 0.5 },
-  { key: "scoreAvg",     label: "Voto medio",          type: "computed", showInTable: true, cellType: "score" },
-  { key: "pros",         label: "Pro",                 type: "text",     placeholder: "Luminoso, vicino stazione", fullWidth: true, showInTable: true },
-  { key: "cons",         label: "Contro",              type: "text",     placeholder: "Cucina piccola, no parcheggio", fullWidth: true, showInTable: true },
-  { key: "nextStep",     label: "Prossimo passo",      type: "text",     placeholder: "Seconda visita / offerta / scartare", showInTable: true },
-  { key: "notes",        label: "Note",                type: "textarea", fullWidth: true, placeholder: "Impressioni, rumore, vicini, luce…" },
+  { key: "dateAdded",    label: "Date added",          type: "date",     default: () => todayISO() },
+  { key: "dateViewed",   label: "Date viewed",         type: "date" },
+  { key: "scoreYou",     label: "Your score (1–10)",   type: "number",   min: 0, max: 10, step: 0.5 },
+  { key: "scoreHer",     label: "Her score (1–10)",    type: "number",   min: 0, max: 10, step: 0.5 },
+  { key: "scoreAvg",     label: "Avg score",           type: "computed", showInTable: true, cellType: "score" },
+  { key: "pros",         label: "Pros",                type: "text",     placeholder: "Bright, near station", fullWidth: true, showInTable: true },
+  { key: "cons",         label: "Cons",                type: "text",     placeholder: "Small kitchen, no parking", fullWidth: true, showInTable: true },
+  { key: "nextStep",     label: "Next step",           type: "text",     placeholder: "Second viewing / offer / reject", showInTable: true },
+  { key: "notes",        label: "Notes",               type: "textarea", fullWidth: true, placeholder: "Impressions, noise, neighbours, light…" },
 ];
 
 // -------- Storage --------
@@ -250,23 +252,23 @@ function renderStats() {
   const avgPps = pps.length ? Math.round(pps.reduce((a,b)=>a+b,0) / pps.length) : 0;
 
   document.getElementById("stats").innerHTML = `
-    <div class="stat"><div class="label">Totale</div><div class="value">${rows.length}</div></div>
-    <div class="stat"><div class="label">Da vedere</div><div class="value">${byStatus["Da vedere"]}</div></div>
-    <div class="stat"><div class="label">Visitate</div><div class="value">${byStatus["Visitata"]}</div></div>
-    <div class="stat"><div class="label">Offerte</div><div class="value">${byStatus["Offerta"]}</div></div>
-    <div class="stat"><div class="label">Prezzo medio</div><div class="value">${fmtMoney(avgPrice) || "—"}</div></div>
-    <div class="stat"><div class="label">£/m² medio</div><div class="value">${fmtMoney(avgPps) || "—"}</div></div>
+    <div class="stat"><div class="label">Total</div><div class="value">${rows.length}</div></div>
+    <div class="stat"><div class="label">To view</div><div class="value">${byStatus["To view"]}</div></div>
+    <div class="stat"><div class="label">Viewed</div><div class="value">${byStatus["Viewed"]}</div></div>
+    <div class="stat"><div class="label">Offers</div><div class="value">${byStatus["Offer made"]}</div></div>
+    <div class="stat"><div class="label">Avg price</div><div class="value">${fmtMoney(avgPrice) || "—"}</div></div>
+    <div class="stat"><div class="label">Avg £/sqm</div><div class="value">${fmtMoney(avgPps) || "—"}</div></div>
   `;
-  document.getElementById("count-tag").textContent = `${rows.length} immobile${rows.length===1?"":"i"}`;
+  document.getElementById("count-tag").textContent = `${rows.length} ${rows.length === 1 ? "property" : "properties"}`;
 }
 
 function renderFilters() {
   const fs = document.getElementById("filter-status");
   const cur = fs.value;
-  fs.innerHTML = '<option value="">Tutti gli status</option>' + STATUSES.map(s => `<option ${s===cur?"selected":""}>${s}</option>`).join("");
+  fs.innerHTML = '<option value="">All statuses</option>' + STATUSES.map(s => `<option ${s===cur?"selected":""}>${s}</option>`).join("");
   const ft = document.getElementById("filter-type");
   const curT = ft.value;
-  ft.innerHTML = '<option value="">Tutti i tipi</option>' + PROPERTY_TYPES.map(s => `<option ${s===curT?"selected":""}>${s}</option>`).join("");
+  ft.innerHTML = '<option value="">All types</option>' + PROPERTY_TYPES.map(s => `<option ${s===curT?"selected":""}>${s}</option>`).join("");
 }
 
 function currentRows() {
@@ -324,8 +326,8 @@ function renderTable() {
     rows.map(r => `<tr data-id="${r.id}">${
       tableCols.map(c => `<td>${renderCell(r, c)}</td>`).join("")
     }<td class="actions">
-      <button class="icon-btn" data-act="edit" title="Modifica">✎</button>
-      <button class="icon-btn del" data-act="del" title="Elimina">✕</button>
+      <button class="icon-btn" data-act="edit" title="Edit">✎</button>
+      <button class="icon-btn del" data-act="del" title="Delete">✕</button>
     </td></tr>`).join("")
   }</tbody>`;
 
@@ -342,7 +344,7 @@ function renderTable() {
   table.querySelectorAll("tbody tr").forEach(tr => {
     tr.querySelector('[data-act="edit"]').addEventListener("click", () => openModal(tr.dataset.id));
     tr.querySelector('[data-act="del"]').addEventListener("click", () => {
-      if (confirm("Eliminare questo immobile?")) {
+      if (confirm("Delete this property?")) {
         state.rows = state.rows.filter(r => r.id !== tr.dataset.id);
         save(); rerender();
       }
@@ -354,7 +356,7 @@ function renderCell(row, col) {
   const v = row[col.key];
   if (v === null || v === undefined || v === "") return '<span style="color:var(--muted)">—</span>';
   if (col.key === "status") return `<span class="badge status-${slug(v)}">${escapeHtml(v)}</span>`;
-  if (col.cellType === "link") return `<a href="${escapeAttr(v)}" target="_blank" rel="noopener noreferrer">Apri ↗</a>`;
+  if (col.cellType === "link") return `<a href="${escapeAttr(v)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`;
   if (col.cellType === "money") return escapeHtml(fmtMoney(v));
   if (col.cellType === "score") {
     const pct = Math.max(0, Math.min(100, (Number(v) / 10) * 100));
@@ -372,7 +374,7 @@ let editingId = null;
 function openModal(id) {
   editingId = id || null;
   const row = id ? state.rows.find(r => r.id === id) : {};
-  document.getElementById("modal-title").textContent = id ? "Modifica immobile" : "Nuovo immobile";
+  document.getElementById("modal-title").textContent = id ? "Edit property" : "New property";
   const form = document.getElementById("form");
   form.innerHTML = SCHEMA.map(col => {
     if (col.type === "computed") return "";
@@ -457,16 +459,16 @@ function handleImport(file) {
       let rows;
       if (file.name.endsWith(".json")) {
         rows = JSON.parse(text);
-        if (!Array.isArray(rows)) throw new Error("JSON deve essere un array");
+        if (!Array.isArray(rows)) throw new Error("JSON must be an array");
       } else {
         rows = parseCSV(text);
       }
-      if (!confirm(`Importare ${rows.length} righe? Sostituiranno i dati attuali.`)) return;
+      if (!confirm(`Import ${rows.length} rows? This will replace the current data.`)) return;
       rows.forEach(r => { if (!r.id) r.id = uid(); computeDerived(r); });
       state.rows = rows;
       save(); rerender();
     } catch (e) {
-      alert("Errore nell'import: " + e.message);
+      alert("Import error: " + e.message);
     }
   };
   reader.readAsText(file);
@@ -519,7 +521,7 @@ document.getElementById("btn-import").addEventListener("click", () => document.g
 document.getElementById("btn-export-json").addEventListener("click", exportJSON);
 document.getElementById("btn-export-csv").addEventListener("click", exportCSV);
 document.getElementById("btn-clear").addEventListener("click", () => {
-  if (confirm("Cancellare TUTTI gli immobili? Prima esporta un backup se vuoi.")) {
+  if (confirm("Delete ALL properties? Export a backup first if you want to keep them.")) {
     state.rows = []; save(); rerender();
   }
 });
