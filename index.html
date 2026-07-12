@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>House Hunting</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --purple: #a855f7;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; }
+  header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  header h1 .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, .btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.12s; font-family: inherit; }
+  button:hover, .btn:hover { background: var(--border); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  button.danger:hover { background: var(--danger); color: white; }
+  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 13px; font-family: inherit; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .stats { padding: 16px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  .stat { padding: 12px 14px; background: var(--panel-2); border-radius: 10px; border: 1px solid var(--border); }
+  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .stat .value { font-size: 20px; font-weight: 600; }
+  .filters { padding: 12px 24px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); background: var(--panel); }
+  .filters input, .filters select { max-width: 220px; }
+  .table-wrap { overflow: auto; max-height: calc(100vh - 260px); }
+  table { border-collapse: collapse; width: max-content; min-width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 13px; vertical-align: middle; }
+  th { background: var(--panel); position: sticky; top: 0; z-index: 5; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  th .sort { opacity: 0.4; margin-left: 4px; font-size: 10px; }
+  th.sorted .sort { opacity: 1; color: var(--accent); }
+  tr:hover td { background: var(--panel); }
+  td.actions { text-align: right; position: sticky; right: 0; background: var(--bg); border-left: 1px solid var(--border); }
+  tr:hover td.actions { background: var(--panel); }
+  td .icon-btn { background: transparent; border: none; padding: 4px 6px; color: var(--muted); cursor: pointer; border-radius: 4px; }
+  td .icon-btn:hover { color: var(--text); background: var(--border); }
+  td .icon-btn.del:hover { color: var(--danger); }
+  td a { color: var(--accent); text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .badge.status-da-vedere { background: rgba(148, 163, 184, 0.2); color: var(--muted); }
+  .badge.status-visitata { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+  .badge.status-offerta { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+  .badge.status-accettata { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+  .badge.status-scartata { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+  .badge.status-in-attesa { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+  .empty { padding: 60px 24px; text-align: center; color: var(--muted); }
+  .empty h2 { color: var(--text); font-weight: 500; margin: 0 0 8px 0; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 800px; max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  .modal-header h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; background: var(--bg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .grid .full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .field .hint { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  textarea { min-height: 60px; resize: vertical; font-family: inherit; }
+  .score-cell { display: inline-flex; align-items: center; gap: 4px; }
+  .score-cell .bar { width: 40px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .score-cell .fill { height: 100%; background: var(--accent); }
+
+  @media (max-width: 720px) {
+    header { padding: 14px 16px; }
+    .stats, .filters { padding: 12px 16px; }
+    .table-wrap { max-height: calc(100vh - 300px); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>House Hunting <span class="tag" id="count-tag">0 immobili</span></h1>
+  <div class="toolbar">
+    <button id="btn-add" class="primary">+ Nuovo immobile</button>
+    <button id="btn-import">Importa</button>
+    <button id="btn-export-json">Esporta JSON</button>
+    <button id="btn-export-csv">Esporta CSV</button>
+    <button id="btn-clear" class="danger">Svuota</button>
+    <input type="file" id="file-input" accept=".json,.csv" style="display:none" />
+  </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<section class="filters">
+  <input id="search" type="search" placeholder="Cerca (indirizzo, zona, note…)" />
+  <select id="filter-status">
+    <option value="">Tutti gli status</option>
+  </select>
+  <select id="filter-type">
+    <option value="">Tutti i tipi</option>
+  </select>
+  <select id="filter-bedrooms">
+    <option value="">Camere: tutte</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4+</option>
+  </select>
+</section>
+
+<div class="table-wrap">
+  <table id="table"></table>
+  <div class="empty" id="empty" style="display:none">
+    <h2>Nessun immobile ancora</h2>
+    <p>Clicca <strong>+ Nuovo immobile</strong> per iniziare, oppure importa un file JSON/CSV.</p>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Nuovo immobile</h2>
+      <button id="modal-close">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <form id="form" class="grid" onsubmit="return false"></form>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-cancel">Annulla</button>
+      <button id="btn-save" class="primary">Salva</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// -------- Schema (colonne) --------
+const STATUSES = ["Da vedere", "Visitata", "In attesa", "Offerta", "Accettata", "Scartata"];
+const PROPERTY_TYPES = ["Flat", "House", "Maisonette", "Bungalow", "Studio", "Altro"];
+const TENURES = ["Freehold", "Leasehold", "Share of freehold", "Non so"];
+const EPCS = ["A", "B", "C", "D", "E", "F", "G"];
+const COUNCIL_BANDS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const CHAIN = ["Chain-free", "Chain", "Non so"];
+const YN = ["Sì", "No", "Sì (in comune)"];
+
+const SCHEMA = [
+  { key: "status",       label: "Status",              type: "select",   options: STATUSES, default: "Da vedere", showInTable: true },
+  { key: "area",         label: "Area",                type: "text",     placeholder: "Wimbledon, Richmond…", showInTable: true },
+  { key: "postcode",     label: "Postcode",            type: "text",     placeholder: "SW19 1AB", showInTable: true },
+  { key: "address",      label: "Indirizzo",           type: "text",     placeholder: "12 Example Road, London", showInTable: true, fullWidth: true },
+  { key: "listing",      label: "Link annuncio",       type: "url",      placeholder: "https://rightmove.co.uk/…", showInTable: true, cellType: "link" },
+  { key: "propertyType", label: "Tipo",                type: "select",   options: PROPERTY_TYPES, default: "Flat", showInTable: true },
+  { key: "bedrooms",     label: "Camere",              type: "number",   min: 0, step: 1, showInTable: true },
+  { key: "bathrooms",    label: "Bagni",               type: "number",   min: 0, step: 1, showInTable: true },
+  { key: "size",         label: "Grandezza (m²)",      type: "number",   min: 0, step: 1, showInTable: true },
+  { key: "price",        label: "Prezzo (£)",          type: "number",   min: 0, step: 1000, showInTable: true, cellType: "money" },
+  { key: "pricePerSqm",  label: "£/m²",                type: "computed", showInTable: true, cellType: "money" },
+  { key: "tenure",       label: "Tenure",              type: "select",   options: TENURES, default: "Leasehold" },
+  { key: "leaseYears",   label: "Anni lease residui",  type: "number",   min: 0, step: 1, hint: "Attenzione: sotto 80 anni scatta il marriage value" },
+  { key: "serviceCharge",label: "Service charge (£/anno)", type: "number", min: 0, step: 10, cellType: "money" },
+  { key: "groundRent",   label: "Ground rent (£/anno)",type: "number",   min: 0, step: 10, cellType: "money" },
+  { key: "councilBand",  label: "Council tax band",    type: "select",   options: ["", ...COUNCIL_BANDS] },
+  { key: "epc",          label: "EPC",                 type: "select",   options: ["", ...EPCS] },
+  { key: "chain",        label: "Chain",               type: "select",   options: ["", ...CHAIN] },
+  { key: "yearBuilt",    label: "Anno costruzione",    type: "number",   min: 1500, max: 2100, step: 1 },
+  { key: "floorplan",    label: "Link piano camerale (floorplan)", type: "url", cellType: "link", showInTable: true },
+  { key: "outdoor",      label: "Garden/Balcony",      type: "select",   options: ["", "No", "Balcony", "Terrace", "Garden", "Roof terrace"], showInTable: true },
+  { key: "parking",      label: "Parking",             type: "select",   options: ["", ...YN], showInTable: true },
+  { key: "commute",      label: "Commute (min)",       type: "number",   min: 0, step: 1 },
+  { key: "dateAdded",    label: "Data inserimento",    type: "date",     default: () => todayISO() },
+  { key: "dateViewed",   label: "Data visita",         type: "date" },
+  { key: "scoreYou",     label: "Voto tuo (1–10)",     type: "number",   min: 0, max: 10, step: 0.5 },
+  { key: "scoreHer",     label: "Voto tua moglie (1–10)", type: "number",min: 0, max: 10, step: 0.5 },
+  { key: "scoreAvg",     label: "Voto medio",          type: "computed", showInTable: true, cellType: "score" },
+  { key: "pros",         label: "Pro",                 type: "text",     placeholder: "Luminoso, vicino stazione", fullWidth: true, showInTable: true },
+  { key: "cons",         label: "Contro",              type: "text",     placeholder: "Cucina piccola, no parcheggio", fullWidth: true, showInTable: true },
+  { key: "nextStep",     label: "Prossimo passo",      type: "text",     placeholder: "Seconda visita / offerta / scartare", showInTable: true },
+  { key: "notes",        label: "Note",                type: "textarea", fullWidth: true, placeholder: "Impressioni, rumore, vicini, luce…" },
+];
+
+// -------- Storage --------
+const STORAGE_KEY = "househunting-v1";
+let state = { rows: [], sortKey: "dateAdded", sortDir: -1 };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch (e) { console.warn("Load failed", e); }
+  if (!Array.isArray(state.rows)) state.rows = [];
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// -------- Utils --------
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function num(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
+function fmtMoney(v) {
+  if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "";
+  return "£" + Math.round(Number(v)).toLocaleString("en-GB");
+}
+function computeDerived(row) {
+  const p = num(row.price), s = num(row.size);
+  row.pricePerSqm = (p && s) ? Math.round(p / s) : null;
+  const a = num(row.scoreYou), b = num(row.scoreHer);
+  if (a !== null && b !== null) row.scoreAvg = Math.round(((a + b) / 2) * 10) / 10;
+  else if (a !== null) row.scoreAvg = a;
+  else if (b !== null) row.scoreAvg = b;
+  else row.scoreAvg = null;
+  return row;
+}
+function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
+
+// -------- Rendering --------
+function renderStats() {
+  const rows = state.rows;
+  const byStatus = {};
+  STATUSES.forEach(s => byStatus[s] = 0);
+  rows.forEach(r => { if (r.status && byStatus[r.status] !== undefined) byStatus[r.status]++; });
+  const prices = rows.map(r => num(r.price)).filter(Boolean);
+  const avgPrice = prices.length ? Math.round(prices.reduce((a,b)=>a+b,0) / prices.length) : 0;
+  const pps = rows.map(r => num(r.pricePerSqm)).filter(Boolean);
+  const avgPps = pps.length ? Math.round(pps.reduce((a,b)=>a+b,0) / pps.length) : 0;
+
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><div class="label">Totale</div><div class="value">${rows.length}</div></div>
+    <div class="stat"><div class="label">Da vedere</div><div class="value">${byStatus["Da vedere"]}</div></div>
+    <div class="stat"><div class="label">Visitate</div><div class="value">${byStatus["Visitata"]}</div></div>
+    <div class="stat"><div class="label">Offerte</div><div class="value">${byStatus["Offerta"]}</div></div>
+    <div class="stat"><div class="label">Prezzo medio</div><div class="value">${fmtMoney(avgPrice) || "—"}</div></div>
+    <div class="stat"><div class="label">£/m² medio</div><div class="value">${fmtMoney(avgPps) || "—"}</div></div>
+  `;
+  document.getElementById("count-tag").textContent = `${rows.length} immobile${rows.length===1?"":"i"}`;
+}
+
+function renderFilters() {
+  const fs = document.getElementById("filter-status");
+  const cur = fs.value;
+  fs.innerHTML = '<option value="">Tutti gli status</option>' + STATUSES.map(s => `<option ${s===cur?"selected":""}>${s}</option>`).join("");
+  const ft = document.getElementById("filter-type");
+  const curT = ft.value;
+  ft.innerHTML = '<option value="">Tutti i tipi</option>' + PROPERTY_TYPES.map(s => `<option ${s===curT?"selected":""}>${s}</option>`).join("");
+}
+
+function currentRows() {
+  const q = (document.getElementById("search").value || "").toLowerCase().trim();
+  const st = document.getElementById("filter-status").value;
+  const tp = document.getElementById("filter-type").value;
+  const br = document.getElementById("filter-bedrooms").value;
+  let rows = state.rows.filter(r => {
+    if (st && r.status !== st) return false;
+    if (tp && r.propertyType !== tp) return false;
+    if (br) {
+      const b = num(r.bedrooms) || 0;
+      if (br === "4") { if (b < 4) return false; } else if (String(b) !== br) return false;
+    }
+    if (q) {
+      const hay = [r.address, r.area, r.postcode, r.notes, r.pros, r.cons, r.nextStep].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const { sortKey, sortDir } = state;
+  rows.sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    const na = num(va), nb = num(vb);
+    if (na !== null && nb !== null) return (na - nb) * sortDir;
+    if (na !== null) return -1 * sortDir;
+    if (nb !== null) return 1 * sortDir;
+    return String(va || "").localeCompare(String(vb || "")) * sortDir;
+  });
+  return rows;
+}
+
+function renderTable() {
+  const tableCols = SCHEMA.filter(c => c.showInTable);
+  const rows = currentRows();
+  const table = document.getElementById("table");
+  const empty = document.getElementById("empty");
+
+  if (state.rows.length === 0) {
+    table.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  const thead = `<thead><tr>${
+    tableCols.map(c => {
+      const isSorted = state.sortKey === c.key;
+      const arrow = isSorted ? (state.sortDir > 0 ? "▲" : "▼") : "↕";
+      return `<th data-key="${c.key}" class="${isSorted ? "sorted" : ""}">${c.label}<span class="sort">${arrow}</span></th>`;
+    }).join("")
+  }<th class="actions"></th></tr></thead>`;
+
+  const tbody = `<tbody>${
+    rows.map(r => `<tr data-id="${r.id}">${
+      tableCols.map(c => `<td>${renderCell(r, c)}</td>`).join("")
+    }<td class="actions">
+      <button class="icon-btn" data-act="edit" title="Modifica">✎</button>
+      <button class="icon-btn del" data-act="del" title="Elimina">✕</button>
+    </td></tr>`).join("")
+  }</tbody>`;
+
+  table.innerHTML = thead + tbody;
+
+  table.querySelectorAll("th[data-key]").forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.key;
+      if (state.sortKey === key) state.sortDir = -state.sortDir;
+      else { state.sortKey = key; state.sortDir = 1; }
+      save(); renderTable();
+    });
+  });
+  table.querySelectorAll("tbody tr").forEach(tr => {
+    tr.querySelector('[data-act="edit"]').addEventListener("click", () => openModal(tr.dataset.id));
+    tr.querySelector('[data-act="del"]').addEventListener("click", () => {
+      if (confirm("Eliminare questo immobile?")) {
+        state.rows = state.rows.filter(r => r.id !== tr.dataset.id);
+        save(); rerender();
+      }
+    });
+  });
+}
+
+function renderCell(row, col) {
+  const v = row[col.key];
+  if (v === null || v === undefined || v === "") return '<span style="color:var(--muted)">—</span>';
+  if (col.key === "status") return `<span class="badge status-${slug(v)}">${escapeHtml(v)}</span>`;
+  if (col.cellType === "link") return `<a href="${escapeAttr(v)}" target="_blank" rel="noopener noreferrer">Apri ↗</a>`;
+  if (col.cellType === "money") return escapeHtml(fmtMoney(v));
+  if (col.cellType === "score") {
+    const pct = Math.max(0, Math.min(100, (Number(v) / 10) * 100));
+    return `<span class="score-cell"><strong>${v}</strong><span class="bar"><span class="fill" style="width:${pct}%"></span></span></span>`;
+  }
+  return escapeHtml(String(v));
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function escapeAttr(s) { return escapeHtml(s); }
+
+// -------- Modal / Form --------
+let editingId = null;
+
+function openModal(id) {
+  editingId = id || null;
+  const row = id ? state.rows.find(r => r.id === id) : {};
+  document.getElementById("modal-title").textContent = id ? "Modifica immobile" : "Nuovo immobile";
+  const form = document.getElementById("form");
+  form.innerHTML = SCHEMA.map(col => {
+    if (col.type === "computed") return "";
+    const val = row[col.key] !== undefined ? row[col.key] : (typeof col.default === "function" ? col.default() : (col.default || ""));
+    const cls = col.fullWidth || col.type === "textarea" ? "field full" : "field";
+    let input = "";
+    if (col.type === "select") {
+      input = `<select name="${col.key}">${(col.options || []).map(o => `<option value="${escapeAttr(o)}" ${String(val)===String(o)?"selected":""}>${escapeHtml(o || "—")}</option>`).join("")}</select>`;
+    } else if (col.type === "textarea") {
+      input = `<textarea name="${col.key}" placeholder="${escapeAttr(col.placeholder||"")}">${escapeHtml(val || "")}</textarea>`;
+    } else {
+      const attrs = [
+        `type="${col.type}"`,
+        `name="${col.key}"`,
+        `value="${escapeAttr(val ?? "")}"`,
+        col.placeholder ? `placeholder="${escapeAttr(col.placeholder)}"` : "",
+        col.min !== undefined ? `min="${col.min}"` : "",
+        col.max !== undefined ? `max="${col.max}"` : "",
+        col.step !== undefined ? `step="${col.step}"` : "",
+      ].filter(Boolean).join(" ");
+      input = `<input ${attrs} />`;
+    }
+    const hint = col.hint ? `<div class="hint">${escapeHtml(col.hint)}</div>` : "";
+    return `<div class="${cls}"><label>${escapeHtml(col.label)}</label>${input}${hint}</div>`;
+  }).join("");
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+  editingId = null;
+}
+function saveModal() {
+  const form = document.getElementById("form");
+  const data = {};
+  SCHEMA.forEach(col => {
+    if (col.type === "computed") return;
+    const el = form.elements[col.key];
+    if (!el) return;
+    let v = el.value;
+    if (col.type === "number") v = v === "" ? null : Number(v);
+    data[col.key] = v;
+  });
+  computeDerived(data);
+  if (editingId) {
+    const idx = state.rows.findIndex(r => r.id === editingId);
+    if (idx >= 0) state.rows[idx] = Object.assign({}, state.rows[idx], data);
+  } else {
+    data.id = uid();
+    state.rows.push(data);
+  }
+  save(); closeModal(); rerender();
+}
+
+// -------- Import / Export --------
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state.rows, null, 2)], { type: "application/json" });
+  triggerDownload(blob, `househunting-${todayISO()}.json`);
+}
+function exportCSV() {
+  const cols = SCHEMA.filter(c => c.type !== "computed" || ["pricePerSqm","scoreAvg"].includes(c.key));
+  const header = cols.map(c => csvEscape(c.label)).join(",");
+  const lines = state.rows.map(r => cols.map(c => csvEscape(r[c.key] ?? "")).join(","));
+  const csv = [header, ...lines].join("\n");
+  triggerDownload(new Blob([csv], { type: "text/csv" }), `househunting-${todayISO()}.csv`);
+}
+function csvEscape(v) {
+  const s = String(v ?? "");
+  if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function triggerDownload(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function handleImport(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const text = reader.result;
+      let rows;
+      if (file.name.endsWith(".json")) {
+        rows = JSON.parse(text);
+        if (!Array.isArray(rows)) throw new Error("JSON deve essere un array");
+      } else {
+        rows = parseCSV(text);
+      }
+      if (!confirm(`Importare ${rows.length} righe? Sostituiranno i dati attuali.`)) return;
+      rows.forEach(r => { if (!r.id) r.id = uid(); computeDerived(r); });
+      state.rows = rows;
+      save(); rerender();
+    } catch (e) {
+      alert("Errore nell'import: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+function parseCSV(text) {
+  const lines = [];
+  let cur = "", row = [], inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"' && text[i+1] === '"') { cur += '"'; i++; }
+      else if (c === '"') { inQ = false; }
+      else cur += c;
+    } else {
+      if (c === '"') inQ = true;
+      else if (c === ",") { row.push(cur); cur = ""; }
+      else if (c === "\n") { row.push(cur); lines.push(row); row = []; cur = ""; }
+      else if (c === "\r") { /* skip */ }
+      else cur += c;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); lines.push(row); }
+  if (!lines.length) return [];
+  const headers = lines.shift().map(h => h.trim());
+  const labelToKey = {};
+  SCHEMA.forEach(c => labelToKey[c.label.toLowerCase()] = c.key);
+  return lines.filter(r => r.some(v => String(v).trim() !== "")).map(r => {
+    const o = {};
+    headers.forEach((h, i) => {
+      const key = labelToKey[h.toLowerCase()] || h;
+      o[key] = r[i];
+    });
+    ["bedrooms","bathrooms","size","price","leaseYears","serviceCharge","groundRent","yearBuilt","commute","scoreYou","scoreHer","pricePerSqm","scoreAvg"].forEach(k => {
+      if (o[k] !== undefined && o[k] !== "") o[k] = Number(o[k]);
+      else if (o[k] === "") o[k] = null;
+    });
+    return o;
+  });
+}
+
+// -------- Wire up --------
+function rerender() { computeAll(); renderStats(); renderFilters(); renderTable(); }
+function computeAll() { state.rows.forEach(computeDerived); }
+
+document.getElementById("btn-add").addEventListener("click", () => openModal(null));
+document.getElementById("btn-cancel").addEventListener("click", closeModal);
+document.getElementById("modal-close").addEventListener("click", closeModal);
+document.getElementById("btn-save").addEventListener("click", saveModal);
+document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-input").click());
+document.getElementById("btn-export-json").addEventListener("click", exportJSON);
+document.getElementById("btn-export-csv").addEventListener("click", exportCSV);
+document.getElementById("btn-clear").addEventListener("click", () => {
+  if (confirm("Cancellare TUTTI gli immobili? Prima esporta un backup se vuoi.")) {
+    state.rows = []; save(); rerender();
+  }
+});
+document.getElementById("file-input").addEventListener("change", (e) => {
+  const f = e.target.files[0]; if (f) handleImport(f);
+  e.target.value = "";
+});
+["search","filter-status","filter-type","filter-bedrooms"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderTable);
+});
+document.getElementById("modal").addEventListener("click", (e) => {
+  if (e.target.id === "modal") closeModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+});
+
+load();
+rerender();
+</script>
+</body>
+</html>
